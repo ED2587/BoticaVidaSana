@@ -1,0 +1,44 @@
+@model List<Venta>
+@{
+ bool reporte=ViewBag.Reporte;
+ ViewData["Title"]=reporte?"Reporte de ventas":ViewBag.SoloPedidos==true?"Pedidos web":"Ventas y pedidos";
+ var q=Context.Request.Query;
+ int n=ViewBag.Page, pages=ViewBag.Pages;
+}
+<section class="section-heading"><h1>@ViewData["Title"]</h1><button class="btn btn-light d-print-none" onclick="print()">Imprimir página</button></section>
+<section class="content-card p-4">
+<form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-4">
+<label>Desde<input type="date" name="desde" value="@q["desde"]" class="form-control"></label>
+<label>Hasta<input type="date" name="hasta" value="@q["hasta"]" class="form-control"></label>
+<label>Estado<select name="estado" class="form-select"><option value="">Todos</option>
+@foreach(var e in new[]{"Vendida","Pendiente","Preparando","Listo","Anulada"}){<option selected="@(q["estado"]==e)">@e</option>}
+</select></label>
+<label>Cliente, vendedor o pago<input name="texto" value="@q["texto"]" class="form-control"></label>
+<button class="btn btn-primary d-print-none">Filtrar</button><a href="@Context.Request.Path" class="btn btn-light d-print-none">Limpiar</a>
+</form>
+@if(reporte){
+ @if (ModulosComplementarios.Habilitados(Context.RequestServices))
+ {
+    <partial name="_Exportar" model="@("Ventas")"/>
+ }
+ decimal total=ViewBag.Total; int cantidad=ViewBag.Cantidad;
+ <div class="alert alert-success"><p class="eyebrow">TODO EL PERIODO FILTRADO</p>
+ <h3>S/ @total.ToString("F2")</h3>
+ <p>@cantidad ventas · @ViewBag.Anuladas anulaciones · Promedio S/ @((cantidad==0?0:total/cantidad).ToString("F2"))</p>
+ <div><b>Unidades más vendidas</b> @ViewBag.Top</div><div><b>Por vendedor</b> @ViewBag.Resumen</div></div>
+}
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Usuario</th><th>Pago</th><th>Estado</th><th>Total S/</th><th>Acción</th></tr></thead>
+<tbody>@foreach(var v in Model){
+<tr><td><a asp-action="Detalle" asp-route-id="@v.Id">#@v.Id</a></td><td>@v.Fecha.ToString("dd/MM/yy HH:mm")</td><td>@v.Cliente</td><td>@v.Usuario</td><td>@v.Pago</td><td>@v.Estado</td><td>@v.Total.ToString("F2")</td><td>
+@if(v.Sesion!=null && (User.IsInRole("ADMINISTRADOR")||User.IsInRole("FARMACEUTICO")) && (v.Estado=="Pendiente"||v.Estado=="Preparando")){
+<form asp-action="Cambiar" method="post"><input type="hidden" name="id" value="@v.Id"/><input type="hidden" name="volverPedidos" value="true"/><button type="submit" class="btn btn-sm btn-primary" name="accion" value="Listo">Marcar listo</button></form>
+}else if(v.Sesion!=null && v.Estado=="Listo" && (User.IsInRole("CAJERO")||User.IsInRole("ADMINISTRADOR"))){
+<a asp-action="Detalle" asp-route-id="@v.Id" class="btn btn-sm btn-success">Cobrar pedido</a>
+}else{<a asp-action="Detalle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Ver detalle</a>}
+</td></tr>
+}</tbody></table></div>
+@if(!Model.Any()){<p>No hay operaciones para estos filtros.</p>}
+<div class="d-flex gap-3 align-items-center">Página @n de @pages
+@foreach(var i in new[]{n-1,n+1}.Where(i=>i>=1&&i<=pages)){
+<a class="btn btn-light d-print-none" asp-route-desde="@q["desde"]" asp-route-hasta="@q["hasta"]" asp-route-texto="@q["texto"]" asp-route-estado="@q["estado"]" asp-route-pagina="@i">@(i<n?"Anterior":"Siguiente")</a>
+}</div></section>

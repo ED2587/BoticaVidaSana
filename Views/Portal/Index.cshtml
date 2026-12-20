@@ -1,0 +1,131 @@
+@{
+    Layout = null;
+    var modulos = ModulosComplementarios.Habilitados(Context.RequestServices);
+}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Botica Vida Sana · Catálogo</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true">
+    <script src="~/lib/local/sweetalert2.all.min.js"></script>
+    <script src="~/js/avisos.js" asp-append-version="true"></script>
+</head>
+<body class="portal-page">
+    <header class="portal-header">
+        <div class="portal-width portal-navbar">
+            <a class="portal-brand" asp-controller="Portal" asp-action="Index">
+                <img src="~/img/botica-logo.png" width="52" height="52" alt="">
+                <span>Botica Vida Sana</span>
+            </a>
+            <nav class="portal-nav" aria-label="Navegación del catálogo">
+                <a asp-action="MisPedidos">Mis pedidos</a>
+                @if (modulos)
+                {
+                    <button class="portal-nav-chat" type="button" data-abrir-chat aria-haspopup="dialog">Atención</button>
+                }
+                @if (User.IsInRole("CLIENTE"))
+                {
+                    <a asp-controller="Cuenta" asp-action="Clave">Cambiar clave</a>
+                    <form asp-controller="Cuenta" asp-action="Logout" method="post">
+                        <button type="submit">Salir</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="portal-login" asp-controller="Cuenta" asp-action="Login" asp-route-returnUrl="/Portal">Ingresar</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main class="portal-width portal-main">
+        <section class="portal-hero" aria-labelledby="portal-titulo">
+            <div class="portal-hero-copy">
+                <h1 id="portal-titulo">Haz tu pedido en línea</h1>
+                <p>Revisa el catálogo y recoge tu pedido en la botica. Paga al momento del recojo.</p>
+                <div class="portal-hero-actions">
+                    <a class="btn portal-primary" href="#catalogo">Ver catálogo <span aria-hidden="true">↓</span></a>
+                    @if (modulos)
+                    {
+                        <button class="btn portal-secondary" type="button" data-abrir-chat aria-haspopup="dialog">Hablar con el personal</button>
+                    }
+                </div>
+            </div>
+            <div class="portal-hero-art">
+                <img src="~/img/botica-logo.png" width="380" height="380" alt="Logo de Botica Vida Sana">
+            </div>
+        </section>
+
+        @if (((List<Venta>)ViewBag.Pedidos).Count > 0)
+        {
+            <section class="portal-recent" aria-label="Pedidos recientes">
+                <h2>Pedidos recientes</h2>
+                <div class="portal-order-links">
+                    @foreach (var venta in (List<Venta>)ViewBag.Pedidos)
+                    {
+                        <a asp-action="PedidoDetalle" asp-route-id="@venta.Clave">
+                            <strong>Pedido #@venta.Id</strong><span>@venta.Estado · S/ @venta.Total.ToString("F2")</span>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        <div class="portal-content">
+            <section id="catalogo" class="portal-card portal-catalog" aria-labelledby="titulo-catalogo">
+                <div class="portal-catalog-title">
+                    <h2 id="titulo-catalogo">Catálogo</h2>
+                    <a class="portal-cart-link" href="#pedido">Ir a mi pedido</a>
+                </div>
+                <div class="portal-filters">
+                    <label>Buscar producto
+                        <input id="buscar" class="form-control" type="search" placeholder="Nombre o código">
+                    </label>
+                    <label>Categoría
+                        <select id="categoria" class="form-select">
+                            <option value="">Todas las categorías</option>
+                            @foreach (var categoria in (List<CategoriaProducto>)ViewBag.Categorias)
+                            {
+                                <option value="@categoria.Id">@categoria.Nombre</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+                <div class="catalog-grid" id="productos"></div>
+                <div class="portal-pagination" aria-label="Paginación del catálogo">
+                    <button id="anterior" type="button" class="btn portal-secondary" disabled>Anterior</button>
+                    <span id="pagina" role="status">Cargando catálogo…</span>
+                    <button id="siguiente" type="button" class="btn portal-secondary" disabled>Siguiente</button>
+                </div>
+            </section>
+            <section class="portal-card portal-cart" id="pedido" aria-labelledby="titulo-pedido">
+                <div class="portal-cart-heading">
+                    <h2 id="titulo-pedido">Mi pedido <span id="cart-count" class="cart-count">0</span></h2>
+                    <button class="btn-link-danger" id="clear-cart" type="button">Vaciar</button>
+                </div>
+                <label for="nombre">Nombre para el recojo</label>
+                <input class="form-control" id="nombre" maxlength="80" autocomplete="name" placeholder="Tu nombre">
+                <partial name="_Carrito" />
+            </section>
+        </div>
+    </main>
+    <footer class="portal-width portal-footer">
+        <span>Botica Vida Sana</span>
+        <a asp-controller="Home" asp-action="Index">Acceso del personal</a>
+    </footer>
+
+    @if (modulos)
+    {
+        <dialog id="chat-dialogo" class="chat-dialog" aria-labelledby="chat-titulo">
+            <partial name="_Chat" />
+        </dialog>
+    }
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/fichas.js" asp-append-version="true"></script>
+    <script src="~/js/carrito.js" asp-append-version="true"></script>
+</body>
+</html>

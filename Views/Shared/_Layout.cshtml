@@ -1,0 +1,93 @@
+@{ var modulos = ModulosComplementarios.Habilitados(Context.RequestServices); }
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Botica Vida Sana</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <script src="~/lib/local/sweetalert2.all.min.js"></script>
+    <script src="~/js/avisos.js" asp-append-version="true"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <img src="~/img/botica-logo.png" alt="Botica Vida Sana" />
+                <span><strong>Botica</strong><small>VIDA SANA</small></span>
+            </a>
+            <div class="sidebar-label">MENÚ PRINCIPAL</div>
+            <nav class="side-nav">
+                <a asp-controller="Home" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"><span>⌂</span> Panel principal</a>
+                @if (modulos)
+                {
+                    <a asp-controller="Productos" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Productos" ? "active" : "")"><span>▦</span> Inventario</a>
+                    <a asp-controller="Clientes" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Clientes" ? "active" : "")"><span>♙</span> Clientes</a>
+                }
+                <a asp-controller="Ventas" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Ventas" ? "active" : "")"><span>▣</span> Punto de venta</a>
+                <a href="/Movimientos"><span>≡</span>Ventas y pedidos</a>
+                <a href="/Movimientos/Pedidos"><span>▣</span>Pedidos web</a>
+                @if (!User.IsInRole("CAJERO"))
+                {
+                    <a href="/Movimientos/Reporte"><span>↗</span>Reportes</a>
+                    @if (modulos)
+                    {
+                        <a href="/Gestion/Existencias"><span>▤</span>Existencias y vencimientos</a>
+                        <a href="/Informes/Kardex"><span>⇅</span>Kardex</a>
+                    }
+                }
+                @if (modulos)
+                {
+                    <a asp-controller="Portal" asp-action="Atencion"><span>✉</span>Atención</a>
+                    @if (User.IsInRole("ADMINISTRADOR"))
+                    {
+                        <a href="/Gestion"><span>⚙</span>Administración</a>
+                    }
+                }
+                <a href="/Portal"><span>↗</span>Portal público</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="sidebar-note"><span class="status-dot"></span> Sistema académico<br /><small>Local · ASP.NET MVC</small></div>
+                <form asp-controller="Cuenta" asp-action="Logout" method="post">
+                    <button class="side-logout" type="submit"><span>↪</span> Cerrar sesión</button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="main-column">
+            <header class="topbar">
+                <button class="btn-menu" type="button" aria-label="Abrir menú" onclick="document.body.classList.toggle('menu-open')">☰</button>
+                <div class="breadcrumb-label">BOTICA VIDA SANA <span>/</span> @ViewData["Title"]</div>
+                <div class="user-area">
+                    <div class="user-avatar">@User.Identity?.Name?.Substring(0, 1).ToUpper()</div>
+                    <div class="user-details"><strong>@User.Identity?.Name</strong><small>@(User.IsInRole("FARMACEUTICO")?"Farmacéutico":User.IsInRole("ADMINISTRADOR")?"Administrador":"Cajero")</small></div>
+                </div>
+            </header>
+            <main class="page-content">
+                @foreach (var aviso in new[] { (Texto: TempData["Mensaje"] as string, Error: false), (Texto: TempData["Error"] as string, Error: true) })
+                {
+                    if (aviso.Texto == null) continue;
+                    <div class="alert botica-aviso @(aviso.Error ? "botica-aviso-error" : "")" role="@(aviso.Error ? "alert" : "status")">
+                        <span class="botica-aviso-icon" aria-hidden="true">@(aviso.Error ? "!" : "✓")</span>
+                        <div>
+                            <strong>@(aviso.Error ? "Revisa la operación" : "Operación completada")</strong>
+                            <p>@aviso.Texto</p>
+                        </div>
+                        <button type="button" class="botica-aviso-cerrar" data-bs-dismiss="alert" aria-label="Cerrar aviso">×</button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+            <footer class="app-footer">Botica Vida Sana <span>·</span> Proyecto académico de Desarrollo de Servicios Web I</footer>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/fichas.js" asp-append-version="true"></script>
+    <script src="/js/caja.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+@model Venta
+@{ViewData["Title"]="Operación #"+Model.Id; var sub=Model.Lineas.Sum(x=>x.Precio*x.Cantidad);}
+<section class="content-card p-4">
+<p class="eyebrow">BOTICA VIDA SANA · CONTROL INTERNO</p>
+<h1>@Model.Estado · #@Model.Id</h1>
+<p>@Model.Fecha.ToString("dd/MM/yyyy HH:mm") · @Model.Cliente · @Model.Pago · @Model.Usuario</p>
+<p>Referencia (GUID) <code class="text-break">@Model.Clave</code></p>
+<table class="table"><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead>
+<tbody>@foreach(var l in Model.Lineas){<tr><td><span class="foto mini" data-foto="@l.ProductoId" data-codigo="" data-nombre="@l.Nombre"></span>@l.Nombre</td><td>@l.Cantidad</td><td>@l.Precio</td><td>@(l.Cantidad*l.Precio)</td></tr>}</tbody></table>
+<p>Base S/ @sub · IGV S/ @(Model.Total-sub)</p><h3>Total S/ @Model.Total</h3>
+@if(Model.AnuladaPor!=null){<p>Anulada por @Model.AnuladaPor el @Model.AnuladaEl · Motivo: @Model.Motivo</p>}
+@if(Model.Recibido.HasValue){<p>Efectivo recibido S/ @Model.Recibido.Value.ToString("F2") · Vuelto S/ @((Model.Recibido.Value-Model.Total).ToString("F2"))</p>}
+<small>Documento académico sin validez tributaria.</small>
+<div class="d-flex gap-2 flex-wrap mt-4 d-print-none">
+<a asp-action="Pedidos" class="btn btn-light">Pedidos web</a><a asp-action="Index" class="btn btn-light">Historial</a><a href="/Ventas" class="btn btn-light">Nueva venta</a>
+<button onclick="print()" class="btn btn-light">Imprimir</button>
+@if(Model.Sesion!=null && (User.IsInRole("ADMINISTRADOR")||User.IsInRole("FARMACEUTICO")) && (Model.Estado=="Pendiente"||Model.Estado=="Preparando")){
+<form asp-action="Cambiar" method="post"><input type="hidden" name="id" value="@Model.Id"><button class="btn btn-primary" name="accion" value="Listo">Marcar listo</button></form>
+}
+@if(Model.Estado=="Listo" && (User.IsInRole("CAJERO")||User.IsInRole("ADMINISTRADOR"))){
+<form asp-action="Cambiar" method="post" class="border rounded p-3 w-100"><input type="hidden" name="id" value="@Model.Id">@{ViewData["Monto"]=Model.Total.ToString(System.Globalization.CultureInfo.InvariantCulture);}<partial name="_Cobro"/><button type="submit" class="btn btn-success" name="accion" value="Cobrar">Confirmar pago y registrar venta</button></form>
+}
+@if(Model.Estado!="Anulada" && (User.IsInRole("ADMINISTRADOR")||User.IsInRole("FARMACEUTICO"))){
+<form asp-action="Cambiar" method="post" data-anular><input type="hidden" name="id" value="@Model.Id"><input type="hidden" name="motivo"><button class="btn btn-outline-danger" name="accion" value="Anular">Anular</button></form>
+}</div></section>
+
+@if(Model.Estado=="Vendida"){<partial name="_Comprobante" model="Model"/>}

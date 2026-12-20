@@ -1,0 +1,5 @@
+<div class="cobro my-2" data-total="@ViewData["Monto"]">
+<label class="form-label w-100">Forma de pago<select class="form-select" name="pago" id="pago"><partial name="_Pagos"/></select></label>
+<label class="w-100" id="grupoEfectivo">Efectivo recibido (S/)<input class="form-control" name="recibido" id="recibido" type="number" step="0.01" min="0.01" required placeholder="0.00"></label>
+<strong class="d-block my-2" id="vuelto" aria-live="polite"></strong>
+</div>

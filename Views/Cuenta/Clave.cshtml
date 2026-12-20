@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+    Layout = "_AccesoLayout";
+}
+
+<form asp-action="Clave" method="post" class="access-form">
+    @if (ViewBag.Error is string error)
+    {
+        <p class="botica-aviso botica-aviso-error" role="alert">@error</p>
+    }
+    <div class="access-field">
+        <label for="actual">Contraseña actual</label>
+        <input id="actual" name="actual" type="password" class="form-control" autocomplete="current-password" required>
+    </div>
+    <div class="access-field">
+        <label for="nueva">Nueva contraseña</label>
+        <input id="nueva" name="nueva" type="password" class="form-control" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <small>Entre 8 y 128 caracteres.</small>
+    </div>
+    <button type="submit" class="btn btn-primary access-submit">Guardar contraseña</button>
+</form>
+
+<nav class="access-links" aria-label="Opciones de cuenta">
+    <a asp-controller="Portal" asp-action="Index">← Volver al catálogo</a>
+</nav>

@@ -1,0 +1,5 @@
+@model Venta
+<section id="comprobante" class="my-3" data-id="@Model.Id" data-total="@Model.Total.ToString("F2")" data-cliente="@Model.Cliente" data-fecha="@Model.Fecha.ToString("dd/MM/yyyy HH:mm")" data-pago="@Model.Pago">
+@foreach(var l in Model.Lineas){<span hidden class="linea-comprobante" data-nombre="@l.Nombre" data-cantidad="@l.Cantidad" data-precio="@l.Precio.ToString("F2")"></span>}
+<button type="button" id="descargar-comprobante" class="btn btn-outline-primary">Descargar comprobante PDF</button></section>
+<script src="/lib/local/pdfmake.min.js"></script><script src="/lib/local/vfs_fonts.js"></script><script src="/js/comprobante.js"></script>

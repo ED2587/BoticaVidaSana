@@ -1,0 +1,8 @@
+@model ErrorViewModel
+@{ViewData["Title"]="Error de la aplicación";}
+<section class="content-card p-4">
+<h1>No se pudo completar la operación</h1>
+<p>Comprueba la conexión. Si estabas registrando una venta o un pedido, revisa el historial antes de volver a intentarlo.</p>
+@if(Model.ShowRequestId){<p>Referencia del incidente <code>@Model.RequestId</code></p>}
+<a href="/Portal" class="btn btn-primary">Volver al catálogo</a>
+</section>

@@ -1,0 +1,31 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    Layout = "_AccesoLayout";
+}
+
+<form asp-action="Login" method="post" class="access-form">
+    <input type="hidden" asp-for="ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="botica-aviso botica-aviso-error access-validation" role="alert"></div>
+    <div class="access-field">
+        <label asp-for="Username"></label>
+        <input asp-for="Username" class="form-control" autocomplete="username">
+        <span asp-validation-for="Username" class="field-error"></span>
+    </div>
+    <div class="access-field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="form-control" autocomplete="current-password">
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+    <button type="submit" class="btn btn-primary access-submit">Ingresar <span aria-hidden="true">→</span></button>
+</form>
+
+<nav class="access-links" aria-label="Opciones de cuenta">
+    <a asp-controller="Portal" asp-action="Index">← Volver al catálogo</a>
+    <a asp-action="Registro">Crear cuenta de cliente</a>
+</nav>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

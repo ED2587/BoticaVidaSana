@@ -1,0 +1,6 @@
+<div id="cart-items" class="cart-items"><div class="cart-empty"><span>▣</span><strong>Tu carrito está vacío</strong><small>Agrega productos del catálogo.</small></div></div>
+            <div class="cart-summary"><div><span>Subtotal</span><strong id="cart-subtotal">S/ 0.00</strong></div><div><span>IGV</span><strong id="cart-tax">S/ 0.00</strong></div><div class="cart-total"><span>Total</span><strong id="cart-total">S/ 0.00</strong></div></div>
+            @Html.AntiForgeryToken()
+<small>Precios base sin IGV · Se suma 18 % al total de artículos.</small>
+<button type="button" id="confirmar" class="btn btn-primary w-100 mt-2">@(ViewContext.RouteData.Values["controller"]?.ToString()=="Portal"?"Enviar pedido":"Registrar venta")</button>
+<p id="aviso" role="alert" class="botica-aviso botica-aviso-error"></p>

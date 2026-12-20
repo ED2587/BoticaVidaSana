@@ -1,0 +1,103 @@
+@model InicioViewModel
+@{
+    ViewData["Title"] = "Panel principal";
+    var modulos = ModulosComplementarios.Habilitados(Context.RequestServices);
+}
+
+<section class="welcome-banner">
+    <div>
+        <h1>Panel de la botica</h1>
+        <p>¡Hola, @User.Identity?.Name!</p>
+    </div>
+    <img class="welcome-logo" src="~/img/botica-logo.png" width="200" height="200" alt="Botica Vida Sana">
+</section>
+<section id="resumenDia" class="dashboard-summary" aria-label="Resumen de hoy">
+    <div class="dashboard-summary-card">
+        <span>Ventas de hoy</span>
+        <strong>S/ @(((decimal)ViewBag.Ingreso).ToString("N2"))</strong>
+        <small>@ViewBag.N @(ViewBag.N == 1 ? "venta" : "ventas")</small>
+    </div>
+    <a class="dashboard-summary-card" asp-controller="Movimientos" asp-action="Pedidos" asp-route-estado="Pendiente">
+        <span>Pedidos pendientes</span>
+        <strong>@ViewBag.Pendientes</strong>
+        <small>Ver pedidos <span aria-hidden="true">→</span></small>
+    </a>
+    <div class="dashboard-summary-card">
+        <span>Valor del inventario</span>
+        <strong>S/ @(((decimal)ViewBag.Valor).ToString("N2"))</strong>
+        <small>Productos activos, sin IGV</small>
+    </div>
+</section>
+<section id="graficas" class="my-4">
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h3>Últimos 7 días</h3><div><strong id="mes"></strong> · <small id="actualizado" role="status">Cargando…</small></div></div>
+<div class="row g-3">
+@foreach(var p in new[]{("dias","Ventas en soles"),("top","Unidades más vendidas"),("pagos","Cobros por método en soles")}){
+<div class="col-lg-4">
+    <section class="content-card dashboard-graph">
+        <h3>@p.Item2</h3>
+        <div class="dashboard-chart">
+            <canvas id="@p.Item1" aria-label="@p.Item2"></canvas>
+            <p hidden>Sin ventas en este periodo.</p>
+        </div>
+    </section>
+</div>
+}
+</div></section>
+@section Scripts {
+<script src="/lib/local/chart.umd.min.js"></script><script src="/js/signalr.min.js"></script><script src="/js/panel.js"></script>
+}
+
+<div class="section-heading">
+    <div><p class="eyebrow">RESUMEN GENERAL</p><h2>Estado de la botica</h2></div>
+    <span class="date-pill">@Reloj.Ahora.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("es-PE"))</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon teal">▦</div><div><span>Productos activos</span><strong>@Model.TotalProductos</strong><small>En inventario</small></div></div></div>
+    <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon orange">!</div><div><span>Existencias bajas</span><strong>@Model.ProductosPorAgotarse</strong><small>10 unidades o menos</small></div></div></div>
+    <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon blue">♙</div><div><span>Clientes activos</span><strong>@Model.ClientesActivos</strong><small>Registrados en el sistema</small></div></div></div>
+    <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon rose">◷</div><div><span>Por vencer</span><strong>@Model.ProductosPorVencer</strong><small>En los próximos 60 días</small></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <section class="content-card h-100">
+            <div class="card-heading">
+                <div><p class="eyebrow">INVENTARIO</p><h3>Productos de la botica</h3></div>
+                @if (modulos)
+                {
+                    <a class="btn btn-soft" asp-controller="Productos" asp-action="Index">Ver inventario <span>→</span></a>
+                }
+            </div>
+            <div class="table-responsive"><table class="table align-middle table-clean mb-0">
+                <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Existencias</th><th>Estado</th></tr></thead>
+                <tbody>
+                @foreach (var producto in Model.ProductosRecientes)
+                {
+                    <tr>
+                        <td><span class="foto mini" data-foto="@producto.Id" data-codigo="@producto.Codigo" data-nombre="@producto.Nombre"></span><strong>@producto.Nombre</strong><small class="d-block text-muted">@producto.Codigo</small></td>
+                        <td>@producto.Categoria?.Nombre</td>
+                        <td>S/ @producto.Precio.ToString("0.00")</td>
+                        <td><span class="stock-number @(producto.Stock <= 10 ? "stock-low" : "")">@producto.Stock</span></td>
+                        <td><span class="status-badge @(producto.Activo ? "status-on" : "status-off")">@(producto.Activo ? "Activo" : "Inactivo")</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-4">
+        <section class="content-card quick-card">
+            <p class="eyebrow">ACCESOS RÁPIDOS</p><h3>¿Qué deseas hacer?</h3>
+            @if (modulos)
+            {
+                @if (!User.IsInRole("CAJERO"))
+                {
+                    <a class="quick-link" asp-controller="Productos" asp-action="Create"><span class="quick-icon teal">＋</span><span><strong>Registrar producto</strong><small>Agregar al inventario</small></span><b>›</b></a>
+                }
+                <a class="quick-link" asp-controller="Clientes" asp-action="Create"><span class="quick-icon blue">♙</span><span><strong>Registrar cliente</strong><small>Guardar sus datos</small></span><b>›</b></a>
+            }
+            <a class="quick-link" asp-controller="Ventas" asp-action="Index"><span class="quick-icon orange">▣</span><span><strong>Abrir punto de venta</strong><small>Registrar una venta</small></span><b>›</b></a>
+        </section>
+    </div>
+</div>

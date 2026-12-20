@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · Botica Vida Sana</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body class="access-page">
+    <main class="access-frame">
+        <div class="access-art">
+            <a asp-controller="Portal" asp-action="Index" aria-label="Ir al catálogo de Botica Vida Sana">
+                <img src="~/img/botica-logo.png" width="288" height="288" alt="Botica Vida Sana">
+            </a>
+        </div>
+        <section class="access-panel" aria-labelledby="access-title">
+            <div class="access-content">
+                <h1 id="access-title">@ViewData["Title"]</h1>
+                @RenderBody()
+            </div>
+        </section>
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>
