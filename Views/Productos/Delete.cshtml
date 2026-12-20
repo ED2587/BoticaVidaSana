@@ -1,0 +1,9 @@
+@model Producto
+@{
+    ViewData["Title"] = "Dar de baja producto";
+}
+<section class="section-heading page-title-row"><div><h1>Dar de baja producto</h1></div><a class="btn btn-light" asp-action="Index">← Volver</a></section>
+<section class="content-card confirm-card">
+    <span class="foto " data-foto="@Model.Id" data-codigo="@Model.Codigo" data-nombre="@Model.Nombre"></span><h2>¿Deseas dar de baja @Model.Nombre?</h2><p>El producto <strong>@Model.Codigo</strong> quedará inactivo. Se conservarán sus existencias y su historial.</p>
+    <form asp-action="Delete" method="post"><input type="hidden" asp-for="Id" /><a class="btn btn-light" asp-action="Index">Cancelar</a><button type="submit" class="btn btn-danger">Confirmar baja</button></form>
+</section>

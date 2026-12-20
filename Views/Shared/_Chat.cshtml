@@ -1,0 +1,44 @@
+@{ var personal = ViewContext.RouteData.Values["action"]?.ToString() == "Atencion"; }
+<section id="chat" class="chat-shell" data-personal="@(personal ? "true" : "false")" data-usuario="@(personal ? User.Identity?.Name : null)" aria-labelledby="chat-titulo">
+    <header class="chat-header">
+        <span class="chat-avatar" aria-hidden="true"><span class="chat-icon"></span></span>
+        <div class="chat-heading">
+            <h2 id="chat-titulo">@(personal ? "Conversaciones" : "Chat con la botica")</h2>
+            <p id="chat-conexion" role="status">@(personal ? "Conectando…" : "Atención directa con el personal")</p>
+        </div>
+        @if (!personal)
+        {
+            <button type="button" class="chat-close" id="chat-cerrar" aria-label="Cerrar chat">×</button>
+        }
+    </header>
+    <div class="@(personal ? "chat-layout chat-layout-staff" : "chat-layout")">
+        @if (personal)
+        {
+            <aside class="chat-inbox" aria-label="Lista de conversaciones">
+                <p id="chat-pendientes" class="chat-pending">Cargando consultas…</p>
+                <div id="chat-salas" class="chat-rooms"></div>
+            </aside>
+        }
+        <div class="chat-conversation">
+            @if (personal)
+            {
+                <div class="chat-room-header" id="chat-sala-activa" hidden>
+                    <strong id="chat-sala-titulo"></strong>
+                    <button type="button" class="btn portal-secondary" id="chat-finalizar">Finalizar atención</button>
+                </div>
+            }
+            <div class="chat-history">
+                <p id="chat-vacio" class="chat-empty">@(personal ? "Las consultas de los clientes aparecerán aquí." : "Escribe tu consulta. El personal te responderá por aquí.")</p>
+                <ol class="chat-messages" id="chat-mensajes" role="log" aria-label="Mensajes"></ol>
+            </div>
+            <p class="chat-feedback" id="chat-feedback" role="status"></p>
+            <form class="chat-composer" id="chat-enviar">
+                <label for="chat-texto" class="visually-hidden">Mensaje</label>
+                <input id="chat-texto" class="form-control" maxlength="400" autocomplete="off" required placeholder="Escribe tu mensaje" disabled>
+                <button class="btn portal-primary" type="submit" disabled>Enviar</button>
+            </form>
+        </div>
+    </div>
+</section>
+<script src="~/js/signalr.min.js"></script>
+<script src="~/js/chat.js" asp-append-version="true"></script>

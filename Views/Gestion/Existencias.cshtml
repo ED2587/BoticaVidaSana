@@ -1,0 +1,13 @@
+@model List<Producto>
+@{ViewData["Title"]="Existencias y vencimientos";int n=ViewBag.Actual,pages=ViewBag.Paginas;var q=Context.Request.Query;}
+<section class="content-card p-4"><h1>Existencias y vencimientos</h1>
+<form class="d-flex flex-wrap gap-2 my-3"><input class="form-control" name="texto" value="@q["texto"]" placeholder="Producto, proveedor o categoría">
+<select name="filtro" class="form-select"><option value="">Todos</option>@foreach(var e in new[]{"Bajo","Vencidos","Próximos"}){<option selected="@(q["filtro"]==e)">@e</option>}</select>
+<button class="btn btn-primary d-print-none">Filtrar</button><button class="btn btn-light d-print-none" type="button" onclick="print()">Imprimir página</button></form>
+<partial name="_Exportar" model="@("Existencias")"/>
+<p>@ViewBag.Total productos · Existencias bajas hasta 10 unidades · Próximos a vencer en 60 días</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Existencias</th><th>Vence</th></tr></thead><tbody>
+@foreach(var p in Model){<tr><td><span class="foto mini" data-foto="@p.Id" data-codigo="@p.Codigo" data-nombre="@p.Nombre"></span>@p.Nombre</td><td>@p.Categoria?.Nombre</td><td>@p.Proveedor?.RazonSocial</td><td>@p.Stock</td><td>@p.FechaVencimiento.ToString("dd/MM/yyyy")</td></tr>}
+</tbody></table></div>Página @n de @pages
+@foreach(var i in new[]{n-1,n+1}.Where(i=>i>=1&&i<=pages)){<a class="btn btn-light d-print-none" asp-route-filtro="@q["filtro"]" asp-route-texto="@q["texto"]" asp-route-pagina="@i">@(i<n?"Anterior":"Siguiente")</a>}
+</section>

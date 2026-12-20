@@ -1,0 +1,6 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Eliminar cliente";
+}
+<section class="section-heading page-title-row"><div><p class="eyebrow">CLIENTES / ELIMINAR</p><h1>Eliminar cliente</h1><p>Confirma la eliminación de este registro.</p></div><a class="btn btn-light" asp-action="Index">← Volver</a></section>
+<section class="content-card confirm-card"><div class="confirm-icon">!</div><h2>¿Deseas eliminar a @Model.Nombres @Model.Apellidos?</h2><p>Se quitará del registro al cliente con DNI <strong>@Model.Dni</strong>.</p><form asp-action="Delete" method="post"><input type="hidden" asp-for="Id" /><a class="btn btn-light" asp-action="Index">Cancelar</a><button type="submit" class="btn btn-danger">Sí, eliminar</button></form></section>

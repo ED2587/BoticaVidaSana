@@ -1,0 +1,35 @@
+@{ViewData["Title"]="Administración";}
+<h1>Administración</h1>
+<form asp-action="Completar" method="post" class="content-card mb-3"><b>Catálogo de práctica · 35 productos</b><p>Agrega los códigos que falten sin cambiar las cantidades ni los precios existentes. También recupera productos de ejemplo eliminados.</p><button class="btn btn-primary">Completar catálogo</button></form>
+<p>Crea registros en la primera fila de cada sección. Puedes desactivar usuarios sin borrar su historial.</p>
+<input class="form-control mb-3" placeholder="Filtrar por nombre" oninput="document.querySelectorAll('form[data-fila]').forEach(f=>f.hidden=f.dataset.fila!='0'&&!f.elements.nombre.value.toLowerCase().includes(this.value.toLowerCase()))">
+@foreach(var grupo in new[]{"Usuarios","Categorías","Proveedores"}){
+<section class="content-card p-4 mb-3"><h3>@grupo</h3>
+@{
+var filas=new List<(int Id,string Nombre,string? Dato,string? Correo,string? Telefono,bool Estado)>{(0,"",null,null,null,true)};
+var tipo=grupo=="Usuarios"?"usuario":grupo=="Categorías"?"categoria":"proveedor";
+if(tipo=="usuario")foreach(var u in (List<Usuario>)ViewBag.Usuarios){filas.Add((u.Id,u.Username,u.Rol,null,null,u.Estado));}
+if(tipo=="categoria")foreach(var c in (List<CategoriaProducto>)ViewBag.Categorias){filas.Add((c.Id,c.Nombre,c.Descripcion,null,null,true));}
+if(tipo=="proveedor")foreach(var p in (List<Proveedor>)ViewBag.Proveedores){filas.Add((p.Id,p.RazonSocial,p.Ruc,p.Correo,p.Telefono,true));}
+}
+@foreach(var f in filas){
+<form asp-action="Guardar" method="post" data-fila="@f.Id">
+<div class="row g-2 py-2 border-bottom align-items-center">
+<input type="hidden" name="id" value="@f.Id"><input type="hidden" name="tipo" value="@tipo">
+<div class="col-md"><input class="form-control" required name="nombre" value="@f.Nombre" placeholder="Nombre"></div>
+@if(tipo=="usuario"){
+<div class="col-md"><select class="form-select" name="rol">@foreach(var r in new[]{"CAJERO","FARMACEUTICO","ADMINISTRADOR"}){<option selected="@(r==f.Dato)" value="@r">@(r=="FARMACEUTICO"?"Farmacéutico":r=="CAJERO"?"Cajero":"Administrador")</option>}</select></div>
+<div class="col-md"><input type="password" name="clave" autocomplete="new-password" class="form-control" minlength="8" required="@(f.Id==0)" placeholder="@(f.Id==0?"Clave inicial":"Cambiar clave")"></div>
+<label class="col-md-auto"><input type="checkbox" name="activo" value="true" checked="@f.Estado"> Activo</label>
+}else{
+<div class="col-md"><input class="form-control" required="@(tipo=="proveedor")" pattern="@(tipo=="proveedor"?"[0-9]{11}":null)" name="dato" value="@f.Dato" placeholder="@(tipo=="categoria"?"Descripción":"RUC")"></div>
+@if(tipo=="proveedor"){
+<div class="col-md"><input type="email" class="form-control" name="correo" value="@f.Correo" placeholder="Correo"></div>
+<div class="col-md"><input class="form-control" type="tel" pattern="[0-9]{9}" inputmode="numeric" name="telefono" value="@f.Telefono" placeholder="Teléfono"></div>
+}}
+<div class="col-md-auto"><button class="btn btn-primary">@(f.Id==0?"Crear":"Guardar")</button>
+@if(f.Id!=0&&tipo!="usuario"){<button class="btn btn-light" name="eliminar" value="true" data-eliminar>Eliminar</button>}</div>
+</div></form>
+}
+</section>
+}

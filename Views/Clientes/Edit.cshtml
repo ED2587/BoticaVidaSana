@@ -1,0 +1,8 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Editar cliente";
+    ViewData["AccionFormulario"] = "Edit";
+}
+<section class="section-heading page-title-row"><div><p class="eyebrow">CLIENTES / EDICIÓN</p><h1>Editar cliente</h1><p>Actualiza los datos de @Model.Nombres @Model.Apellidos.</p></div><a class="btn btn-light" asp-action="Index">← Volver a clientes</a></section>
+<partial name="_Formulario" model="Model" />
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

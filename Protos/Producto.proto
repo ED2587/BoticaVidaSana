@@ -1,0 +1,12 @@
+syntax = "proto3";
+option csharp_namespace="BoticaVidaSana_CSharp.Grpc";
+service ProductoService {
+ rpc CrearProducto(Alta) returns (Resultado);
+ rpc ObtenerProducto(Consulta) returns (Resultado);
+}
+message Consulta { string codigo=1; }
+message Alta {
+ string codigo=1; string nombre=2; int64 centimos=3; int32 stock=4;
+ string vence=5; int32 categoria=6; int32 proveedor=7;
+}
+message Resultado { int32 id=1; string nombre=2; int32 stock=3; int64 centimos=4; }

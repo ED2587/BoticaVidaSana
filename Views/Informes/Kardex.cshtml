@@ -1,0 +1,18 @@
+@model List<MovimientoStock>
+@{ViewData["Title"]="Movimientos de inventario";int n=ViewBag.Actual,pages=ViewBag.Paginas;var q=Context.Request.Query;}
+<section class="content-card p-4"><p class="eyebrow">INVENTARIO · KARDEX</p><h1>Movimientos de inventario</h1>
+<p>Reposiciones, ventas y devoluciones desde la activación del historial.</p>
+<form method="get" class="d-flex flex-wrap align-items-end gap-2 my-3">
+<label>Desde<input type="date" name="desde" value="@q["desde"]" class="form-control"></label>
+<label>Hasta<input type="date" name="hasta" value="@q["hasta"]" class="form-control"></label>
+<label>Producto, usuario o concepto<input name="texto" value="@q["texto"]" class="form-control"></label>
+<button class="btn btn-primary">Filtrar</button><a href="/Informes/Kardex" class="btn btn-light">Limpiar</a></form>
+<partial name="_Exportar" model="@("Kardex")"/>
+<div class="table-responsive"><table class="table"><thead><tr><th>Fecha</th><th>Producto</th><th>Concepto</th><th>Usuario</th><th>Anterior</th><th>Cambio</th><th>Saldo</th></tr></thead><tbody>
+@foreach(var m in Model){
+<tr><td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td>@m.Producto</td><td>@m.Tipo</td><td>@m.Usuario</td><td>@(m.Saldo-m.Cambio)</td><td class="@(m.Cambio>0?"text-success":"text-danger")">@m.Cambio.ToString("+0;-0;0")</td><td>@m.Saldo</td></tr>
+}</tbody></table></div>
+@if(!Model.Any()){<p>No hay movimientos con estos filtros.</p>}
+Página @n de @pages
+@foreach(var i in new[]{n-1,n+1}.Where(i=>i>=1&&i<=pages)){<a class="btn btn-light" asp-route-desde="@q["desde"]" asp-route-hasta="@q["hasta"]" asp-route-texto="@q["texto"]" asp-route-pagina="@i">@(i<n?"Anterior":"Siguiente")</a>}
+</section>

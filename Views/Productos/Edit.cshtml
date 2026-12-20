@@ -1,0 +1,22 @@
+@model Producto
+@{
+    ViewData["Title"] = "Editar producto";
+    ViewData["AccionFormulario"] = "Edit";
+}
+<section class="section-heading page-title-row"><div><p class="eyebrow">INVENTARIO / EDICIÓN</p><h1>Editar producto</h1><p>Actualiza la información de @Model.Nombre.</p></div><a class="btn btn-light" asp-action="Index">← Volver al inventario</a></section>
+<partial name="_Formulario" model="Model" />
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+<form method="post" asp-controller="Gestion" asp-action="Reponer" class="content-card p-4 mt-3"><input name="id" type="hidden" value="@Model.Id"><label>Ingreso de existencias (1 a 250 unidades) <input required name="cantidad" type="number" min="1" step="1" max="250" placeholder="1 a 250" title="Entre 1 y 250 unidades por ingreso"></label> <button class="btn btn-primary">Sumar unidades</button></form>
+<form method="post" enctype="multipart/form-data" asp-controller="Fichas" asp-action="Guardar" class="content-card p-4 mt-3">
+<input name="id" type="hidden" value="@Model.Id">
+<h3>Foto y descripción del catálogo</h3>
+<div class="row g-3 align-items-center">
+<div class="col-md-4"><div class="foto grande" data-foto="@Model.Id" data-codigo="@Model.Codigo" data-nombre="@Model.Nombre"></div></div>
+<div class="col-md-8">
+<label class="d-block">Descripción breve<textarea class="form-control" maxlength="240" name="descripcion" id="descripcionFicha" rows="3" placeholder="Escribe la presentación del producto"></textarea></label>
+<p class="my-2">Imagen en JPG, PNG o WebP de hasta 2 MB</p>
+<label class="btn btn-outline-primary mb-2">Seleccionar foto<input type="file" class="visually-hidden" accept="image/jpeg,image/png,image/webp" name="imagen" onchange="document.getElementById('nombreFoto').textContent=this.files[0]?.name||'Sin archivo seleccionado'"></label>
+<span id="nombreFoto" aria-live="polite">Sin archivo seleccionado</span>
+<label class="d-block mb-3"><input type="checkbox" name="quitar" value="true"> Quitar la foto personalizada y recuperar la foto original</label>
+<button class="btn btn-primary">Guardar presentación</button>
+</div></div></form>

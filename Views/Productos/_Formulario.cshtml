@@ -1,0 +1,17 @@
+@model Producto
+<form asp-action="@ViewData["AccionFormulario"]" method="post" class="content-card form-card">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="form-section-title"><span>01</span><div><h3>Información del producto</h3><p>Completa los datos principales del producto.</p></div></div>
+    @if (Model.Id != 0) { <input type="hidden" asp-for="Id" /> }
+    <div class="row g-3">
+        <div class="col-md-4"><label asp-for="Codigo" class="form-label"></label><input asp-for="Codigo" class="form-control" placeholder="Ej. MED001" /><span asp-validation-for="Codigo" class="text-danger"></span></div>
+        <div class="col-md-8"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" class="form-control" placeholder="Nombre y presentación" /><span asp-validation-for="Nombre" class="text-danger"></span></div>
+        <div class="col-md-4"><label asp-for="Precio" class="form-label"></label><div class="input-group"><span class="input-group-text">S/</span><input asp-for="Precio" class="form-control" type="number" min="0.01" max="99999999.99" step="0.01" /><span asp-validation-for="Precio" class="text-danger"></span></div></div>
+        <div class="col-md-4"><label asp-for="Stock" class="form-label"></label><input asp-for="Stock" type="number" min="0" step="1" max="@(Model.Id==0?"250":null)" data-val-range-max="@(Model.Id==0?"250":"2147483647")" data-val-range="Indica existencias iniciales entre 0 y 250." readonly="@(Model.Id!=0)" class="form-control" /><span asp-validation-for="Stock" class="text-danger"></span>@if (Model.Id != 0) { <small class="form-text">La cantidad se ajusta con ingresos o ventas.</small> }</div>
+        <div class="col-md-4"><label asp-for="FechaVencimiento" class="form-label"></label><input asp-for="FechaVencimiento" class="form-control" type="date" min="@Reloj.Ahora.ToString("yyyy-MM-dd")" /><span asp-validation-for="FechaVencimiento" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="CategoriaProductoId" class="form-label"></label><select asp-for="CategoriaProductoId" class="form-select" asp-items="ViewBag.CategoriaProductoId"><option value="">Selecciona una categoría</option></select><span asp-validation-for="CategoriaProductoId" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="ProveedorId" class="form-label"></label><select asp-for="ProveedorId" class="form-select" asp-items="ViewBag.ProveedorId"><option value="">Selecciona un proveedor</option></select><span asp-validation-for="ProveedorId" class="text-danger"></span></div>
+        <div class="col-12"><div class="form-check form-switch mt-2"><input asp-for="Activo" class="form-check-input" /><label asp-for="Activo" class="form-check-label"></label></div></div>
+    </div>
+    <div class="form-actions"><a class="btn btn-light" asp-action="Index">Cancelar</a><button type="submit" class="btn btn-primary">Guardar producto <span>→</span></button></div>
+</form>

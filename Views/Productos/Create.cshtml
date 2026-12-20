@@ -1,0 +1,8 @@
+@model Producto
+@{
+    ViewData["Title"] = "Nuevo producto";
+    ViewData["AccionFormulario"] = "Create";
+}
+<section class="section-heading page-title-row"><div><p class="eyebrow">INVENTARIO / NUEVO</p><h1>Registrar producto</h1><p>Agrega un producto al inventario de la botica.</p></div><a class="btn btn-light" asp-action="Index">← Volver al inventario</a></section>
+<partial name="_Formulario" model="Model" />
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

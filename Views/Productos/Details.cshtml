@@ -1,0 +1,14 @@
+@model Producto
+@{
+    ViewData["Title"] = "Detalle del producto";
+}
+<section class="section-heading page-title-row"><div><p class="eyebrow">INVENTARIO / DETALLE</p><h1>@Model.Nombre</h1><p>Información registrada para este producto.</p></div><a class="btn btn-light" asp-action="Index">← Volver</a></section>
+<section class="content-card detail-card">
+    <span class="foto grande" data-foto="@Model.Id" data-codigo="@Model.Codigo" data-nombre="@Model.Nombre"></span><p class="descripcion"></p><div class="detail-title"><span class="status-badge @(Model.Activo ? "status-on" : "status-off")">@(Model.Activo ? "Activo" : "Inactivo")</span><h2>@Model.Nombre</h2><p>Código @Model.Codigo</p></div>
+    <dl class="detail-grid">
+        <div><dt>Precio</dt><dd>S/ @Model.Precio.ToString("0.00")</dd></div><div><dt>Existencias disponibles</dt><dd>@Model.Stock unidades</dd></div>
+        <div><dt>Categoría</dt><dd>@Model.Categoria?.Nombre</dd></div><div><dt>Proveedor</dt><dd>@Model.Proveedor?.RazonSocial</dd></div>
+        <div><dt>Fecha de vencimiento</dt><dd>@Model.FechaVencimiento.ToString("dd/MM/yyyy")</dd></div>
+    </dl>
+    @if (User.IsInRole("ADMINISTRADOR") || User.IsInRole("FARMACEUTICO")) { <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Editar producto</a> }
+</section>

@@ -1,0 +1,9 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Detalle del cliente";
+}
+<section class="section-heading page-title-row"><div><p class="eyebrow">CLIENTES / DETALLE</p><h1>@Model.Nombres @Model.Apellidos</h1><p>Información registrada del cliente.</p></div><a class="btn btn-light" asp-action="Index">← Volver</a></section>
+<section class="content-card detail-card"><div class="client-avatar client-avatar-large">@Model.Nombres.Substring(0, 1)@Model.Apellidos.Substring(0, 1)</div><div class="detail-title"><span class="status-badge @(Model.Estado ? "status-on" : "status-off")">@(Model.Estado ? "Activo" : "Inactivo")</span><h2>@Model.Nombres @Model.Apellidos</h2><p>DNI @Model.Dni</p></div>
+    <dl class="detail-grid"><div><dt>Teléfono</dt><dd>@(Model.Telefono ?? "No registrado")</dd></div><div><dt>Correo</dt><dd>@(Model.Correo ?? "No registrado")</dd></div><div><dt>Dirección</dt><dd>@(Model.Direccion ?? "No registrada")</dd></div></dl>
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Editar cliente</a>
+</section>
